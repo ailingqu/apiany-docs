@@ -26,6 +26,12 @@ curl https://apiany.ai/v1/images/generations \
 }
 ```
 
+## GPT Image 2 のクレジット計算
+
+`gpt-image-2` で `resolution` を省略して `"size": "2048x2048"` を指定すると、画像 1 枚あたりの基本料金が適用されます。`"size": "1:1"` と `"resolution": "2K"` を指定すると、2K 料金になります。出力サイズが同じでも料金が異なる場合があります。サイズの指定方法はどちらか一方を選んでください。
+
+`GET /v1/models` で `gpt-image-2` を探し、`pricing.base_credits_per_request` と `parameters.pricingRules` の該当料金を比較してください。画像の単価に `n` を掛けると見積もりを計算できます。タスク終了後に `credits.charged` で実際の消費量を確認できます。
+
 ## 同期待機エンドポイント
 
 `/v1/images/generations/sync` は生成結果が返るまで、または設定された最大待機時間に達するまで待機します。

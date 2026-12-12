@@ -26,6 +26,12 @@ Die Antwort liefert eine Task zurück:
 }
 ```
 
+## So berechnet GPT Image 2 die Kosten
+
+Für `gpt-image-2` gilt bei `"size": "2048x2048"` ohne `resolution` der Grundpreis pro Bild. Bei `"size": "1:1"` mit `"resolution": "2K"` gilt der 2K-Tarif. Gleiche Bildmaße können daher unterschiedlich viel kosten. Verwenden Sie nur eine der beiden Größenangaben.
+
+Suchen Sie in `GET /v1/models` nach `gpt-image-2`. Vergleichen Sie `pricing.base_credits_per_request` mit dem passenden Tarif in `parameters.pricingRules`. Multiplizieren Sie den Bildpreis mit `n`. Nach Abschluss der Aufgabe zeigt `credits.charged` den tatsächlichen Verbrauch.
+
 ## Sync-Variante
 
 `/v1/images/generations/sync` erstellt eine Task und wartet bis zur konfigurierten maximalen Wartezeit.

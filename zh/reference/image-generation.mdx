@@ -47,6 +47,12 @@ GPT-Image 2 的最终输出使用 `auto` 或七个官方常用尺寸之一：`10
 
 `quality` 可选 `auto`、`low`、`medium`、`high`，默认是 `auto`。`n` 支持 1–10，并按实际生成图片数量逐张计费。比例简写（例如 `size: "4:3"`）仍可与兼容参数 `resolution: "1K"`、`"2K"` 或 `"4K"` 组合使用；APIAny 会先计算目标尺寸，再执行相同的最近官方常用尺寸映射。只传 `aspect_ratio`、`resolution` 或 `img_size` 的旧请求仍然兼容。新接入建议优先使用 `auto` 或七个官方常用尺寸，以获得可预期的输出与计费结果。
 
+## GPT Image 2 如何计费
+
+使用 `gpt-image-2` 时，只传 `"size": "2048x2048"`、不传 `resolution`，按每张图片的基础价计费。传 `"size": "1:1"` 和 `"resolution": "2K"` 则按 2K 档计费。两种写法可以得到相同尺寸，费用可能不同。请选用一种尺寸写法。
+
+在 `GET /v1/models` 中找到 `gpt-image-2`，对比 `pricing.base_credits_per_request` 与 `parameters.pricingRules` 中对应的档位价。单张价格乘以 `n` 即为预估积分。任务结束后用 `credits.charged` 核对实扣。
+
 ## 同步等待接口
 
 `/v1/images/generations/sync` 会等待生成结果返回，或在达到最大等待时间后返回当前状态。

@@ -26,6 +26,12 @@ La respuesta devuelve una tarea:
 }
 ```
 
+## Cómo se calculan los créditos de GPT Image 2
+
+En `gpt-image-2`, si envías `"size": "2048x2048"` sin `resolution`, se aplica el precio base por imagen. Si envías `"size": "1:1"` con `"resolution": "2K"`, se aplica la tarifa de 2K. Una misma dimensión puede tener precios distintos. Elige una sola forma de especificar el tamaño.
+
+Busca `gpt-image-2` en `GET /v1/models`. Compara `pricing.base_credits_per_request` con la tarifa correspondiente de `parameters.pricingRules`. Multiplica el precio por imagen por `n`. Al finalizar la tarea, consulta el cargo en `credits.charged`.
+
 ## Variante síncrona
 
 `/v1/images/generations/sync` crea una tarea y espera hasta el tiempo máximo de espera configurado.

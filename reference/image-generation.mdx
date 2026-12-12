@@ -62,6 +62,12 @@ GPT-Image 2 outputs use `auto` or one of seven official popular sizes: `1024x102
 
 `quality` accepts `auto`, `low`, `medium`, or `high`; the default is `auto`. `n` accepts 1–10 and credits are charged for each generated image. Ratio shorthand such as `size: "4:3"` can be combined with the compatibility `resolution` values `"1K"`, `"2K"`, or `"4K"`; APIAny first derives a target and then applies the same nearest-popular-size mapping. Legacy requests that only send `aspect_ratio`, `resolution`, or `img_size` remain accepted. New integrations should prefer `auto` or one of the seven official popular sizes for predictable output and billing.
 
+## How GPT Image 2 calculates credits
+
+For `gpt-image-2`, sending `"size": "2048x2048"` without `resolution` uses the base price per image. Sending `"size": "1:1"` with `"resolution": "2K"` uses the 2K rate. Both can request the same dimensions at different prices. Choose one way to specify the size.
+
+Check `gpt-image-2` in `GET /v1/models`. Compare `pricing.base_credits_per_request` with the matching rate in `parameters.pricingRules`. Multiply the per-image rate by `n`. Check `credits.charged` once the task is complete.
+
 ## Sync variant
 
 `/v1/images/generations/sync` creates a task and waits up to the configured maximum wait time.
