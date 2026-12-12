@@ -1,54 +1,100 @@
 ---
 title: クイックスタート
-description: 最初の APIAny.AI リクエストを送信します。
+description: GPT Image 2.6 で 1K の PNG を生成し、残高の確認から結果の取得、請求額の確認までを行います。
 ---
 
 import AuthHeader from "/ja/snippets/auth-header.mdx";
 
 ## 1. API Key を作成する
 
-APIAny.AI のダッシュボードを開き、プロジェクト API Key を作成します。
+[API Keys](https://apiany.ai/ja/dashboard/apikeys) でキーを作成し、シェルで `APIANY_API_KEY` を設定します。ブラウザーのコードやリポジトリには含めないでください。
 
 <AuthHeader />
 
 ## 2. 利用可能なモデルを一覧表示する
+
+公開カタログの閲覧にはキーは不要です。有効なキーを指定すると、そのキーで利用できるモデルが表示されます。
 
 ```bash
 curl https://apiany.ai/v1/models \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
 
-## 3. チャット補完を実行する
+## 3. 利用可能なクレジットを確認する
 
 ```bash
-curl https://apiany.ai/v1/chat/completions \
+curl https://apiany.ai/v1/credits/balance \
+  -H "Authorization: Bearer $APIANY_API_KEY"
+```
+
+`balance` と `api_key.budget_remaining_credits` を確認します。後者が `null` の場合、キー単独の上限はありません。アカウント残高は引き続き適用されます。
+
+## 4. GPT Image 2.6 で PNG を生成する
+
+`gpt-image-2.6` があることを確認し、[正方形の 1K PNG 1 枚の設定](https://apiany.ai/ja/models/gpt-image-2-6#playground)を確認します。プレビューとコピーは無料です。**次のコマンドを実行するとクレジットを消費します。** 送信のたびに別のリクエストが作成されます。
+
+```bash
+curl -i https://apiany.ai/v1/images/generations \
   -H "Authorization: Bearer $APIANY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-5.4",
-    "messages": [
-      { "role": "user", "content": "Write a concise product tagline for APIAny.AI." }
-    ]
+    "model": "gpt-image-2.6",
+    "prompt": "A studio product photo of a matte orange ceramic lamp on a cream background",
+    "output_format": "png",
+    "size": "1:1",
+    "resolution": "1K",
+    "quality": "auto",
+    "n": 1
   }'
 ```
 
-## 4. 画像タスクを作成する
+## 5. 結果を取得して請求額を確認する
 
-```bash
-curl https://apiany.ai/v1/images/generations \
-  -H "Authorization: Bearer $APIANY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "nano-banana",
-    "prompt": "A clean product hero image for an AI API gateway",
-    "size": "1k"
-  }'
+以下は料金が 30 クレジットの場合の応答例です。送信前に現在の価格を確認してください。HTTP `202` はタスクの受理を示します。両方の ID を保存し、`task_123` を受け取った `task_id` で置き換えます。
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "pending",
+  "terminal": false,
+  "retry_after_ms": 3000,
+  "poll_url": "/v1/tasks/task_123",
+  "credits": {
+    "reserved": 30
+  }
+}
 ```
-
-レスポンスには `task_id` が含まれます。タスクが完了するまでポーリングします:
 
 ```bash
 curl https://apiany.ai/v1/tasks/task_123 \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
 
+`pending` または `processing` の場合は、指定があれば `retry_after_ms` ミリ秒待ちます。切断後も同じ ID を照会します。応答を受け取れなかった場合は、再送前に[利用履歴](https://apiany.ai/ja/dashboard/usage)を確認してください。
+
+`completed` になったら `result.data[0].url` からすぐにファイルを保存してください。URL はタスクの記録よりも早く失効することがあります。`credits.reserved` は仮押さえ、終了時の `credits.charged` が最終請求額です。
+
+### 失敗して全額返還された場合の例
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "failed",
+  "terminal": true,
+  "result": null,
+  "error": {
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
+  }
+}
+```
+
+`failed` や `expired` の場合はエラーと請求額を確認してください。返還の可否は課金規則に従います。[チャージ](https://apiany.ai/ja/pricing)後は残高を確認し、必要な場合のみ手動で再送してください。画面の遷移だけでは入金を確認できません。
+
+[タスクの状態](/ja/reference/tasks) · [画像の設定](/ja/reference/image-generation) · [請求](/ja/operations/billing) · [エラー](/ja/operations/errors) · [GPT Image 比較](https://apiany.ai/ja/collections/gpt-image) · [GPT Image 2 API](https://apiany.ai/ja/models/gpt-image-2) · [チャット](/ja/reference/chat-completions)

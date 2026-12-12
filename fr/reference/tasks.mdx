@@ -62,10 +62,19 @@ Les tâches **vidéo** et **audio** renvoient l'URL principale dans `result.vide
 ```json
 {
   "task_id": "task_123",
+  "request_id": "req_example",
   "status": "failed",
+  "terminal": true,
+  "result": null,
   "error": {
-    "type": "service_error",
-    "message": "La tâche n'a pas pu être terminée."
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
   }
 }
 ```
+
+Pendant le traitement, `credits.reserved` indique les crédits réservés. Lorsque `terminal` vaut `true`, consultez le débit final dans `credits.charged`. Téléchargez immédiatement les fichiers. Leurs liens peuvent expirer avant la fiche de la tâche.

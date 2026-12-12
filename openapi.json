@@ -54,8 +54,9 @@
     "/v1/models": {
       "get": {
         "operationId": "listModels",
+        "security": [{}, { "bearerAuth": [] }],
         "summary": "List public models",
-        "description": "Returns the public APIAny.AI model catalog visible to the API key.",
+        "description": "List the public catalog without a key, or send a valid key to see the models it can use.",
         "tags": [
           "Models"
         ],

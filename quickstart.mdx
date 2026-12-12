@@ -1,16 +1,17 @@
 ---
 title: Quickstart
-description: Make your first APIAny.AI request.
+description: Generate a 1K PNG with GPT Image 2.6, check your credits, retrieve the task and verify the final charge.
 ---
 
 ## 1. Create an API key
 
-Create a key in [API Keys](https://apiany.ai/dashboard/apikeys) and set
-`APIANY_API_KEY` in your shell. Keep it out of browser code and source control.
+Create a key in [API Keys](https://apiany.ai/dashboard/apikeys) and set `APIANY_API_KEY` in your shell. Keep the key out of browser code and source control.
 
 <Snippet file="snippets/auth-header.mdx" />
 
 ## 2. List available models
+
+List the public catalog without a key, or send a valid key to see the models it can use.
 
 ```bash
 curl https://apiany.ai/v1/models \
@@ -24,16 +25,11 @@ curl https://apiany.ai/v1/credits/balance \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
 
-Check `balance` and `api_key.budget_remaining_credits` before submitting. A
-`null` remaining key budget means there is no separate key budget. Account
-credits still apply.
+Compare `balance` with `api_key.budget_remaining_credits`. A `null` key budget leaves only the account balance as the credit limit.
 
 ## 4. Generate a PNG with GPT Image 2.6
 
-Confirm `gpt-image-2.6` appears in the model list. The sample uses one 1K PNG.
-Check the [model page](https://apiany.ai/models/gpt-image-2-6) for the current
-per-request rate or set the same options in its Playground before running the command.
-Each separate generation request can consume credits.
+Confirm `gpt-image-2.6` is listed. [Preview the settings](https://apiany.ai/models/gpt-image-2-6#playground) for one square 1K PNG. Reviewing or copying the example is free. **Sending the next command uses credits.** Each new submission is a separate request.
 
 ```bash
 curl -i https://apiany.ai/v1/images/generations \
@@ -52,21 +48,51 @@ curl -i https://apiany.ai/v1/images/generations \
 
 ## 5. Retrieve the result and check settlement
 
-Save the returned `task_id` and `request_id` from the HTTP `202` response.
-Replace `task_123` below with the returned `task_id`:
+Example response excerpt for a request priced at 30 credits. Check the current price before sending. HTTP `202` confirms acceptance. Save both IDs and replace `task_123` below with your actual `task_id`.
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "pending",
+  "terminal": false,
+  "retry_after_ms": 3000,
+  "poll_url": "/v1/tasks/task_123",
+  "credits": {
+    "reserved": 30
+  }
+}
+```
 
 ```bash
 curl https://apiany.ai/v1/tasks/task_123 \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
 
-If the state is `pending` or `processing`, wait for `retry_after_ms` when
-present, then query the same task again. For a `completed` task, download
-`result.data[0].url` and check `credits.charged` for that task. Use the result
-URL while it is available. For `failed` or `expired`, inspect the task
-details before submitting a new job.
+For `pending` or `processing`, wait for `retry_after_ms` if present and query the same task. After a disconnect, use that ID again. If you lost the response, [check usage](https://apiany.ai/dashboard/usage) before resubmitting.
 
-See [task states](/reference/tasks), [image parameters](/reference/image-generation),
-[billing](/operations/billing), and [error handling](/operations/errors).
-For text integration, follow the [Chat Completions reference](/reference/chat-completions).
+When `completed`, download `result.data[0].url` immediately and store your own copy. The file URL can expire before the task record. `credits.reserved` is the hold. Read `credits.charged` on the final task for the net charge.
 
+### Example of a failed task with a full refund
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "failed",
+  "terminal": true,
+  "result": null,
+  "error": {
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
+  }
+}
+```
+
+Inspect the error and final charge for `failed` or `expired` tasks. Refunds depend on the billing rules. If your balance is low, [add credits](https://apiany.ai/pricing), verify the balance again and manually submit only if you still need a new task. A checkout redirect alone does not confirm payment.
+
+[Task states](/reference/tasks) · [Image parameters](/reference/image-generation) · [Billing](/operations/billing) · [Errors](/operations/errors) · [Compare GPT Image](https://apiany.ai/collections/gpt-image) · [GPT Image 2 API](https://apiany.ai/models/gpt-image-2) · [Chat Completions](/reference/chat-completions)

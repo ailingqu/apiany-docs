@@ -62,10 +62,19 @@ Las tareas de **vídeo** y **audio** devuelven la URL principal en `result.video
 ```json
 {
   "task_id": "task_123",
+  "request_id": "req_example",
   "status": "failed",
+  "terminal": true,
+  "result": null,
   "error": {
-    "type": "service_error",
-    "message": "La tarea no se pudo completar."
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
   }
 }
 ```
+
+Durante el proceso, `credits.reserved` indica la reserva provisional. Cuando `terminal` sea `true`, consulta el cargo final en `credits.charged`. Descarga los archivos en cuanto estén listos. Los enlaces pueden caducar antes que el registro de la tarea.

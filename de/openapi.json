@@ -54,8 +54,9 @@
     "/v1/models": {
       "get": {
         "operationId": "listModels",
+        "security": [{}, { "bearerAuth": [] }],
         "summary": "Öffentliche Modelle auflisten",
-        "description": "Gibt den für den aktuellen API-Key sichtbaren öffentlichen Modellkatalog von APIAny.AI zurück.",
+        "description": "Ohne Schlüssel sehen Sie den öffentlichen Katalog. Mit einem gültigen Schlüssel sehen Sie die für ihn freigegebenen Modelle.",
         "tags": [
           "Models"
         ],

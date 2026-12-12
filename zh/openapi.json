@@ -54,8 +54,9 @@
     "/v1/models": {
       "get": {
         "operationId": "listModels",
+        "security": [{}, { "bearerAuth": [] }],
         "summary": "获取公开模型列表",
-        "description": "返回当前 API Key 可见的 APIAny.AI 公开模型目录。",
+        "description": "不带密钥可查看公开目录，提供有效密钥可查看该密钥有权使用的模型。",
         "tags": [
           "Models"
         ],

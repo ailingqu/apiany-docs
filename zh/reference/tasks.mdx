@@ -72,13 +72,16 @@ curl https://apiany.ai/v1/tasks/task_123 \
   "terminal": true,
   "result": null,
   "error": {
-    "code": "not_found",
-    "message": "Image generation did not return a valid image."
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
   }
 }
 ```
 
-最终任务响应会包含 `credits.reserved` 和 `credits.charged`。
-前者是初始预留积分，通过后者核对最终扣费。失败任务的处理规则参阅[计费说明](/zh/operations/billing)。
+任务进行时，`credits.reserved` 表示预扣。请在 `terminal` 为 `true` 时读取 `credits.charged` 核对实扣。任务完成后请立即下载，文件链接可能比任务记录更早失效。
 
-通过 [Webhook 回调](/zh/operations/webhooks) 接收任务通知。
+失败任务的处理规则参阅[计费说明](/zh/operations/billing)。通过 [Webhook 回调](/zh/operations/webhooks) 接收任务通知。

@@ -62,10 +62,19 @@ Die Struktur von `result` hängt vom Task-Typ ab.
 ```json
 {
   "task_id": "task_123",
+  "request_id": "req_example",
   "status": "failed",
+  "terminal": true,
+  "result": null,
   "error": {
-    "type": "service_error",
-    "message": "The task could not be completed."
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
   }
 }
 ```
+
+Während der Bearbeitung sind `credits.reserved` vorläufig reserviert. Lesen Sie die tatsächliche Abbuchung in `credits.charged`, sobald `terminal` den Wert `true` hat. Laden Sie fertige Dateien sofort herunter. Die Links können vor dem Aufgabeneintrag ablaufen.

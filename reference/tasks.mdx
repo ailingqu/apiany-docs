@@ -73,14 +73,16 @@ The shape of `result` depends on the task type.
   "terminal": true,
   "result": null,
   "error": {
-    "code": "not_found",
-    "message": "Image generation did not return a valid image."
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
   }
 }
 ```
 
-The terminal task response includes `credits.reserved` and `credits.charged`.
-The reserved value is the original estimate. Use the charged value to check the
-final task cost, and see [billing](/operations/billing) for failure handling.
+While the task is in progress, `credits.reserved` is a hold. Read `credits.charged` only when `terminal` is `true`. Download completed files immediately. Links can expire before the task record.
 
-See [webhooks](/operations/webhooks) to receive task notifications.
+See [billing](/operations/billing) for failure handling. See [webhooks](/operations/webhooks) to receive task notifications.

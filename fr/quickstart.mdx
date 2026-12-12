@@ -1,54 +1,100 @@
 ---
 title: Démarrage rapide
-description: Effectuez votre première requête APIAny.AI.
+description: Créez un PNG 1K avec GPT Image 2.6, vérifiez vos crédits, récupérez la tâche et contrôlez le montant facturé.
 ---
 
 import AuthHeader from "/fr/snippets/auth-header.mdx";
 
 ## 1. Créer une clé API
 
-Ouvrez le tableau de bord APIAny.AI et créez une clé API de projet.
+Créez une clé dans [API Keys](https://apiany.ai/fr/dashboard/apikeys) et définissez `APIANY_API_KEY` dans le terminal. Gardez la clé hors du navigateur et du dépôt de code.
 
 <AuthHeader />
 
 ## 2. Lister les modèles disponibles
+
+Le catalogue public est accessible sans clé. Avec une clé valide, la liste tient compte des droits de cette clé.
 
 ```bash
 curl https://apiany.ai/v1/models \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
 
-## 3. Lancer un chat completion
+## 3. Vérifier les crédits disponibles
 
 ```bash
-curl https://apiany.ai/v1/chat/completions \
+curl https://apiany.ai/v1/credits/balance \
+  -H "Authorization: Bearer $APIANY_API_KEY"
+```
+
+Consultez `balance` et `api_key.budget_remaining_credits`. Une valeur `null` indique que la clé n’a pas de plafond propre. Le solde du compte reste applicable.
+
+## 4. Créer un PNG avec GPT Image 2.6
+
+Vérifiez que `gpt-image-2.6` figure dans la liste. [Prévisualisez les réglages](https://apiany.ai/fr/models/gpt-image-2-6#playground) pour un PNG carré 1K. La consultation et la copie sont gratuites. **Exécuter la commande suivante consomme des crédits.** Chaque envoi crée une demande distincte.
+
+```bash
+curl -i https://apiany.ai/v1/images/generations \
   -H "Authorization: Bearer $APIANY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-5.4",
-    "messages": [
-      { "role": "user", "content": "Write a concise product tagline for APIAny.AI." }
-    ]
+    "model": "gpt-image-2.6",
+    "prompt": "A studio product photo of a matte orange ceramic lamp on a cream background",
+    "output_format": "png",
+    "size": "1:1",
+    "resolution": "1K",
+    "quality": "auto",
+    "n": 1
   }'
 ```
 
-## 4. Créer une tâche d'image
+## 5. Récupérer le résultat et vérifier la facture
 
-```bash
-curl https://apiany.ai/v1/images/generations \
-  -H "Authorization: Bearer $APIANY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "nano-banana",
-    "prompt": "A clean product hero image for an AI API gateway",
-    "size": "1k"
-  }'
+Extrait de réponse simulé pour un tarif de 30 crédits. Vérifiez le tarif avant tout envoi. HTTP `202` confirme la prise en charge. Conservez les deux identifiants et remplacez `task_123` par le `task_id` reçu.
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "pending",
+  "terminal": false,
+  "retry_after_ms": 3000,
+  "poll_url": "/v1/tasks/task_123",
+  "credits": {
+    "reserved": 30
+  }
+}
 ```
-
-La réponse inclut un `task_id`. Interrogez la tâche jusqu'à ce qu'elle soit terminée :
 
 ```bash
 curl https://apiany.ai/v1/tasks/task_123 \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
 
+Pour `pending` ou `processing`, attendez `retry_after_ms` millisecondes si cette valeur est fournie. Après une déconnexion, interrogez la même tâche. Si vous avez perdu la réponse, [consultez votre utilisation](https://apiany.ai/fr/dashboard/usage) avant de renvoyer la demande.
+
+Lorsque la tâche est `completed`, téléchargez immédiatement `result.data[0].url`. Le lien peut expirer avant la fiche de la tâche. `credits.reserved` indique la réservation. Le montant net figure dans `credits.charged` à la fin de la tâche.
+
+### Exemple d’échec avec remboursement intégral
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "failed",
+  "terminal": true,
+  "result": null,
+  "error": {
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
+  }
+}
+```
+
+Pour `failed` ou `expired`, vérifiez l’erreur et le montant final. Le remboursement dépend des règles de facturation. Après une [recharge](https://apiany.ai/fr/pricing), vérifiez le solde avant de relancer manuellement la tâche si nécessaire. La redirection ne confirme pas le paiement.
+
+[État des tâches](/fr/reference/tasks) · [Paramètres d’image](/fr/reference/image-generation) · [Facturation](/fr/operations/billing) · [Erreurs](/fr/operations/errors) · [Comparer GPT Image](https://apiany.ai/fr/collections/gpt-image) · [API GPT Image 2](https://apiany.ai/fr/models/gpt-image-2) · [Chat Completions](/fr/reference/chat-completions)

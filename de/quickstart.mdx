@@ -1,53 +1,100 @@
 ---
 title: Schnellstart
-description: Senden Sie Ihre erste APIAny.AI-Anfrage.
+description: Mit GPT Image 2.6 ein 1K-PNG erstellen, Guthaben prüfen, die Datei abrufen und die Abrechnung kontrollieren.
 ---
 
 import AuthHeader from "/de/snippets/auth-header.mdx";
 
 ## 1. Einen API-Key erstellen
 
-Öffnen Sie das APIAny.AI-Dashboard und erstellen Sie einen Projekt-API-Key.
+Erstellen Sie unter [API Keys](https://apiany.ai/de/dashboard/apikeys) einen Schlüssel und setzen Sie `APIANY_API_KEY` in der Shell. Halten Sie den Schlüssel aus Browsercode und Versionskontrolle heraus.
 
 <AuthHeader />
 
 ## 2. Verfügbare Modelle auflisten
+
+Ohne Schlüssel sehen Sie den öffentlichen Katalog. Mit einem gültigen Schlüssel sehen Sie die für ihn freigegebenen Modelle.
 
 ```bash
 curl https://apiany.ai/v1/models \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
 
-## 3. Eine Chat Completion ausführen
+## 3. Guthaben prüfen
 
 ```bash
-curl https://apiany.ai/v1/chat/completions \
+curl https://apiany.ai/v1/credits/balance \
+  -H "Authorization: Bearer $APIANY_API_KEY"
+```
+
+Prüfen Sie `balance` und `api_key.budget_remaining_credits`. Bei `null` gibt es kein eigenes Schlüssellimit. Das Kontoguthaben gilt weiterhin.
+
+## 4. Ein PNG mit GPT Image 2.6 erzeugen
+
+Prüfen Sie, ob `gpt-image-2.6` verfügbar ist. [Prüfen Sie die Einstellungen](https://apiany.ai/de/models/gpt-image-2-6#playground) für ein quadratisches 1K-PNG. Vorschau und Kopieren sind kostenlos. **Das Ausführen des folgenden Befehls kostet Credits.** Jeder Aufruf ist ein eigener Auftrag.
+
+```bash
+curl -i https://apiany.ai/v1/images/generations \
   -H "Authorization: Bearer $APIANY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-5.4",
-    "messages": [
-      { "role": "user", "content": "Write a concise product tagline for APIAny.AI." }
-    ]
+    "model": "gpt-image-2.6",
+    "prompt": "A studio product photo of a matte orange ceramic lamp on a cream background",
+    "output_format": "png",
+    "size": "1:1",
+    "resolution": "1K",
+    "quality": "auto",
+    "n": 1
   }'
 ```
 
-## 4. Eine Bildaufgabe erstellen
+## 5. Ergebnis abrufen und Abrechnung prüfen
 
-```bash
-curl https://apiany.ai/v1/images/generations \
-  -H "Authorization: Bearer $APIANY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "nano-banana",
-    "prompt": "A clean product hero image for an AI API gateway",
-    "size": "1k"
-  }'
+Beispielauszug bei einem Preis von 30 Credits. Prüfen Sie vor dem Senden den aktuellen Preis. HTTP `202` bestätigt die Annahme. Speichern Sie beide IDs und ersetzen Sie `task_123` durch Ihre `task_id`.
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "pending",
+  "terminal": false,
+  "retry_after_ms": 3000,
+  "poll_url": "/v1/tasks/task_123",
+  "credits": {
+    "reserved": 30
+  }
+}
 ```
-
-Die Antwort enthält eine `task_id`. Fragen Sie die Aufgabe ab, bis sie abgeschlossen ist:
 
 ```bash
 curl https://apiany.ai/v1/tasks/task_123 \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
+
+Bei `pending` oder `processing` warten Sie gegebenenfalls `retry_after_ms` Millisekunden. Fragen Sie nach einem Verbindungsabbruch dieselbe ID ab. Fehlt die Antwort, [prüfen Sie den Verbrauch](https://apiany.ai/de/dashboard/usage) vor einem neuen Auftrag.
+
+Laden Sie bei `completed` die Datei über `result.data[0].url` sofort herunter. Die URL kann vor dem Auftragseintrag ablaufen. `credits.reserved` ist die Reservierung. `credits.charged` zeigt nach Abschluss den Nettobetrag.
+
+### Beispiel eines Fehlers mit vollständiger Erstattung
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "failed",
+  "terminal": true,
+  "result": null,
+  "error": {
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
+  }
+}
+```
+
+Prüfen Sie bei `failed` und `expired` die Fehlermeldung und den Endbetrag. Die Erstattung richtet sich nach den Abrechnungsregeln. Nach dem [Aufladen](https://apiany.ai/de/pricing) prüfen Sie den Kontostand. Nur bei Bedarf senden Sie erneut. Eine Weiterleitung bestätigt keine Zahlung.
+
+[Auftragsstatus](/de/reference/tasks) · [Bildparameter](/de/reference/image-generation) · [Abrechnung](/de/operations/billing) · [Fehler](/de/operations/errors) · [GPT Image vergleichen](https://apiany.ai/de/collections/gpt-image) · [GPT Image 2 API](https://apiany.ai/de/models/gpt-image-2) · [Chat Completions](/de/reference/chat-completions)

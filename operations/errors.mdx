@@ -93,6 +93,7 @@ For image and video generation, use the structured `error.code` and the task's
 
 | Error code | Meaning and recommended action |
 |------------|--------------------------------|
+| `delivery_unconfirmed` | Delivery could not be confirmed. Check the original task and its final charge. Contact support with the task ID before sending another request. |
 | `not_found` | In a generation task, this may mean no valid media was returned, or the requested endpoint or resource does not exist. It does not establish a content-policy violation. |
 | `rate_limit` | The request may be rate-limited or the model service may be temporarily overloaded. Wait, then retry a limited number of times with increasing delays. |
 | `content_policy`, `content_filter`, `image_safety` | An explicit content-policy rejection. Ask the user to revise the content. |

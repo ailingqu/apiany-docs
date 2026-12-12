@@ -114,7 +114,8 @@ for (const prefix of locales) {
       assertions++;
     }
   }
-  if (prefix === '' || prefix === 'zh/') {
+  {
+    assert.deepEqual(spec.paths['/v1/models'].get.security, [{}, { bearerAuth: [] }], label);
     const quickstart = await readFile(`${prefix}quickstart.mdx`, 'utf8');
     const commands = [...quickstart.matchAll(/\x60{3}bash\n([\s\S]+?)\x60{3}/g)].map((match) => match[1]);
     assert.equal(commands.length, 4, `${label}: model list, balance check, generation, and polling examples`);
@@ -129,7 +130,27 @@ for (const prefix of locales) {
       const result = spawnSync('bash', ['-n'], { input: command, encoding: 'utf8' });
       assert.equal(result.status, 0, result.stderr || String(result.error ?? ''));
     }
-    assertions += 14;
+    assert.deepEqual([request.size, request.resolution, request.quality, request.output_format, request.n],
+      ['1:1', '1K', 'auto', 'png', 1], label);
+    const examples = [...quickstart.matchAll(/\x60{3}json\n([\s\S]+?)\x60{3}/g)].map(match => JSON.parse(match[1]));
+    assert.equal(examples.length, 2);
+    const [accepted, failed] = examples;
+    assert.equal(accepted.terminal, false);
+    assert.equal(accepted.poll_url, '/v1/tasks/' + accepted.task_id);
+    assert.deepEqual(accepted.credits, { reserved: 30 });
+    assert.equal(failed.terminal, true);
+    assert.equal(failed.task_id, accepted.task_id);
+    assert.equal(failed.request_id, accepted.request_id);
+    assert.deepEqual(failed.credits, { reserved: 30, charged: 0 });
+    assert.ok(quickstart.includes('https://apiany.ai/' + prefix + 'models/gpt-image-2-6#playground'));
+    assert.equal(failed.error.code, 'delivery_unconfirmed');
+    const tasks = await readFile(`${prefix}reference/tasks.mdx`, 'utf8');
+    const errors = await readFile(`${prefix}operations/errors.mdx`, 'utf8');
+    const failedTask = [...tasks.matchAll(/\x60{3}json\n([\s\S]+?)\x60{3}/g)]
+      .map(match => JSON.parse(match[1])).find(row => row.status === 'failed');
+    assert.deepEqual(failedTask, failed, label + ' task failure receipt');
+    assert.ok(errors.includes('`delivery_unconfirmed`'), label + ' error recovery');
+    assertions += 28;
   }
   console.log(`GPT Image 2.6 docs passed: ${label} (${assertions} cumulative checks)`);
 }

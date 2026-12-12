@@ -62,10 +62,19 @@ curl https://apiany.ai/v1/tasks/task_123 \
 ```json
 {
   "task_id": "task_123",
+  "request_id": "req_example",
   "status": "failed",
+  "terminal": true,
+  "result": null,
   "error": {
-    "type": "service_error",
-    "message": "タスクを完了できませんでした。"
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
   }
 }
 ```
+
+処理中の `credits.reserved` は仮押さえです。`terminal` が `true` になったら `credits.charged` で確定額を確認します。ファイルのリンクはタスク記録より早く失効することがあるため、完了後すぐにダウンロードしてください。

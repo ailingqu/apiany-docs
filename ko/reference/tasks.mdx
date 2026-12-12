@@ -62,10 +62,19 @@ curl https://apiany.ai/v1/tasks/task_123 \
 ```json
 {
   "task_id": "task_123",
+  "request_id": "req_example",
   "status": "failed",
+  "terminal": true,
+  "result": null,
   "error": {
-    "type": "service_error",
-    "message": "작업을 완료할 수 없습니다."
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
   }
 }
 ```
+
+진행 중인 작업의 `credits.reserved`는 임시로 확보한 크레딧입니다. `terminal`이 `true`일 때 `credits.charged`에서 최종 차감액을 확인하세요. 파일 링크가 작업 기록보다 먼저 만료될 수 있으므로 완료 즉시 다운로드하세요.

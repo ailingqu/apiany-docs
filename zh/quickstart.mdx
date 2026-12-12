@@ -1,18 +1,19 @@
 ---
 title: 快速开始
-description: 发送第一条 APIAny.AI 请求。
+description: 用 GPT Image 2.6 生成一张 1K PNG，查询积分、取回结果并核对最终扣费。
 ---
 
 import AuthHeader from "/zh/snippets/auth-header.mdx";
 
 ## 1. 创建 API Key
 
-在控制台的 [API Keys](https://apiany.ai/zh/dashboard/apikeys) 创建密钥，在终端设置
-`APIANY_API_KEY` 环境变量。密钥只保存在服务端，避免写入浏览器代码和代码仓库。
+在 [API Keys](https://apiany.ai/zh/dashboard/apikeys) 创建密钥，在终端设置 `APIANY_API_KEY` 环境变量。密钥只保存在服务端，避免写入浏览器代码和代码仓库。
 
 <AuthHeader />
 
 ## 2. 获取模型列表
+
+不带密钥可查看公开目录，提供有效密钥可查看该密钥有权使用的模型。
 
 ```bash
 curl https://apiany.ai/v1/models \
@@ -26,14 +27,11 @@ curl https://apiany.ai/v1/credits/balance \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
 
-提交前查看 `balance` 和 `api_key.budget_remaining_credits`。
-密钥剩余预算为 `null` 表示未单独设置密钥预算，调用仍受账户积分余额限制。
+提交前同时查看 `balance` 和 `api_key.budget_remaining_credits`。后者为 `null` 表示未单独设置密钥预算，账户余额限制仍然适用。
 
 ## 4. 用 GPT Image 2.6 生成 PNG
 
-确认模型列表中有 `gpt-image-2.6`。下面的请求生成一张 1K PNG。
-在 [模型页](https://apiany.ai/zh/models/gpt-image-2-6) 查看当前单次价格，也可先在
-Playground 里选择相同的参数。每次单独提交生成请求都可能消耗积分。
+确认列表中有 `gpt-image-2.6`。先[预览一张正方形 1K PNG 的配置](https://apiany.ai/zh/models/gpt-image-2-6#playground)。查看和复制免费，**执行下方命令会消耗积分**。每次提交都是独立请求。
 
 ```bash
 curl -i https://apiany.ai/v1/images/generations \
@@ -41,7 +39,7 @@ curl -i https://apiany.ai/v1/images/generations \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-image-2.6",
-    "prompt": "奶油色背景上的哑光橙色陶瓷灯，棚拍产品照片",
+    "prompt": "A studio product photo of a matte orange ceramic lamp on a cream background",
     "output_format": "png",
     "size": "1:1",
     "resolution": "1K",
@@ -52,20 +50,51 @@ curl -i https://apiany.ai/v1/images/generations \
 
 ## 5. 取回图片并核对结算
 
-保存 HTTP `202` 响应中的 `task_id` 和 `request_id`。
-把下方的 `task_123` 替换成收到的 `task_id`：
+以下是单次报价为 30 积分时的模拟返回片段，发送前请查看当前价格。HTTP `202` 表示任务已受理。保存两个 ID，将下方 `task_123` 替换为返回的 `task_id`。
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "pending",
+  "terminal": false,
+  "retry_after_ms": 3000,
+  "poll_url": "/v1/tasks/task_123",
+  "credits": {
+    "reserved": 30
+  }
+}
+```
 
 ```bash
 curl https://apiany.ai/v1/tasks/task_123 \
   -H "Authorization: Bearer $APIANY_API_KEY"
 ```
 
-状态为 `pending` 或 `processing` 时，如有 `retry_after_ms` 则按提示等待，
-再查询同一个任务。`completed` 时从 `result.data[0].url` 下载图片，通过
-`credits.charged` 核对该任务的扣费。请趁结果地址可用时下载。
-遇到 `failed` 或 `expired`，先核对任务详情再决定是否重新提交。
+处于 `pending` 或 `processing` 时，若返回 `retry_after_ms`，按指定毫秒数等待后再查询同一任务。断线后继续用原 ID。没收到响应时，先[查用量](https://apiany.ai/zh/dashboard/usage)，避免重复提交。
 
-参阅 [任务状态](/zh/reference/tasks)、[图像参数](/zh/reference/image-generation)、
-[计费](/zh/operations/billing)和[错误处理](/zh/operations/errors)。
-调用文本模型请参考 [Chat Completions](/zh/reference/chat-completions)。
+状态为 `completed` 时，立即从 `result.data[0].url` 下载并自行保存。文件链接可能先于任务记录过期。`credits.reserved` 是预扣积分，最终净扣费以终态的 `credits.charged` 为准。
 
+### 失败后全额返还积分的模拟示例
+
+```json
+{
+  "task_id": "task_123",
+  "request_id": "req_example",
+  "status": "failed",
+  "terminal": true,
+  "result": null,
+  "error": {
+    "code": "delivery_unconfirmed",
+    "message": "Delivery could not be confirmed. Check this task before sending a new request. No credits were charged."
+  },
+  "credits": {
+    "reserved": 30,
+    "charged": 0
+  }
+}
+```
+
+遇到 `failed` 或 `expired`，请查看错误和实扣。是否返还以计费规则为准。余额不足时可[充值](https://apiany.ai/zh/pricing)，返回后重新查余额，确认需要新任务再手动提交。跳转回来不能证明已经到账。
+
+[任务状态](/zh/reference/tasks) · [图像参数](/zh/reference/image-generation) · [计费](/zh/operations/billing) · [错误处理](/zh/operations/errors) · [比较 GPT Image](https://apiany.ai/zh/collections/gpt-image) · [GPT Image 2 API](https://apiany.ai/zh/models/gpt-image-2) · [对话接口](/zh/reference/chat-completions)

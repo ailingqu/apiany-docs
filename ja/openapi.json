@@ -54,8 +54,9 @@
     "/v1/models": {
       "get": {
         "operationId": "listModels",
+        "security": [{}, { "bearerAuth": [] }],
         "summary": "公開モデル一覧を取得",
-        "description": "現在の API Key で参照可能な APIAny.AI の公開モデルカタログを返します。",
+        "description": "公開カタログの閲覧にはキーは不要です。有効なキーを指定すると、そのキーで利用できるモデルが表示されます。",
         "tags": [
           "Models"
         ],

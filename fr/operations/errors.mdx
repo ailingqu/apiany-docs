@@ -82,6 +82,7 @@ et décider d'une nouvelle tentative.
 
 | Code d'erreur | Signification et action recommandée |
 |---------------|--------------------------------------|
+| `delivery_unconfirmed` | La livraison reste à confirmer. Vérifiez la tâche initiale et le débit final. Transmettez son identifiant au support avant de renvoyer la demande. |
 | `not_found` | Dans une tâche de génération, cela peut indiquer qu'aucun média valide n'a été renvoyé ou que l'endpoint ou la ressource demandée n'existe pas. Cela ne permet pas de conclure à une infraction à la politique de contenu. |
 | `rate_limit` | La requête peut être limitée ou le service du modèle temporairement surchargé. Attendez, puis réessayez un nombre limité de fois en augmentant les délais. |
 | `content_policy`, `content_filter`, `image_safety` | Refus explicite lié à la politique de contenu. Demandez à l'utilisateur de modifier le contenu. |

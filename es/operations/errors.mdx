@@ -72,6 +72,7 @@ de la tarea (`task.status` en tu cliente) para decidir qué mensaje mostrar y si
 
 | Código de error | Significado y acción recomendada |
 |-----------------|----------------------------------|
+| `delivery_unconfirmed` | No se pudo confirmar la entrega. Revisa la tarea original y el cobro final. Contacta con soporte e indica el ID de la tarea antes de volver a enviar la solicitud. |
 | `not_found` | En una tarea de generación, puede indicar que no se devolvió contenido multimedia válido o que el endpoint o recurso solicitado no existe. No permite concluir que se haya infringido la política de contenido. |
 | `rate_limit` | Puede haber un límite de solicitudes o una sobrecarga temporal del servicio del modelo. Espera y realiza un número limitado de reintentos, aumentando los intervalos. |
 | `content_policy`, `content_filter`, `image_safety` | Rechazo explícito por la política de contenido. Pide al usuario que modifique el contenido. |
