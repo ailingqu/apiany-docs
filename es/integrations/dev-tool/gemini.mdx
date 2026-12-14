@@ -3,7 +3,7 @@ title: Uso en Gemini CLI
 description: Configura claves de API, Base URL y modelos recomendados de APIAny.AI en Gemini CLI.
 ---
 
-[Gemini CLI](https://github.com/google-gemini/gemini-cli) puede conectarse a APIAny.AI mediante variables de entorno o archivos de configuración locales. Es útil para flujos de trabajo de desarrollo en terminal, editor y automatizados.
+Usa [Gemini CLI](https://github.com/google-gemini/gemini-cli) para generar texto con APIAny.AI. Esta guía se aplica a las versiones compatibles con las dos variables descritas en la [configuración de Gemini CLI](https://geminicli.com/docs/reference/configuration/). Otras funciones pueden requerir API adicionales.
 
 ## Requisitos previos
 
@@ -20,20 +20,32 @@ gemini --version
 
 ## Configurar variables de entorno
 
+Selecciona la autenticación con clave de la API de Gemini (`gemini-api-key`). Primero comprueba el host y la versión de la API sin conexión en una sesión de terminal nueva. Estos comandos no requieren una clave ni envían solicitudes.
+
 macOS / Linux:
 
 ```bash
-export GEMINI_API_KEY="sk-xxxxxxxxxxxx"
-export GEMINI_BASE_URL="https://apiany.ai/v1"
-gemini --model gemini-3.5-flash "Summarize this project"
+export GOOGLE_GEMINI_BASE_URL="https://apiany.ai"
+export GOOGLE_GENAI_API_VERSION="v1beta"
+printf '%s/%s\n' "$GOOGLE_GEMINI_BASE_URL" "$GOOGLE_GENAI_API_VERSION"
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:GEMINI_API_KEY = "sk-xxxxxxxxxxxx"
-$env:GEMINI_BASE_URL = "https://apiany.ai/v1"
-gemini --model gemini-3.5-flash "Summarize this project"
+$env:GOOGLE_GEMINI_BASE_URL = "https://apiany.ai"
+$env:GOOGLE_GENAI_API_VERSION = "v1beta"
+"$env:GOOGLE_GEMINI_BASE_URL/$env:GOOGLE_GENAI_API_VERSION"
+```
+
+El resultado debe ser `https://apiany.ai/v1beta`. Antes de usar una clave, confirma que tu versión de Gemini CLI admite ambas variables. Si no las admite, usa los [ejemplos de la API de Gemini](/es/reference/gemini-generate-content).
+
+### Prueba opcional con créditos
+
+El siguiente comando puede consumir créditos. Tras comprobar la configuración, utiliza un gestor de secretos para asignar tu clave de APIAny.AI a `GEMINI_API_KEY` en la misma sesión. Evita incluir la clave en comandos y registros. Haz la prueba en un directorio vacío.
+
+```sh
+gemini --model gemini-3.5-flash --prompt "Reply with OK"
 ```
 
 ## Modelos recomendados
@@ -54,4 +66,4 @@ Introduce el ID de modelo manualmente y confirma que está disponible en el [cat
 
 ### ¿Qué Base URL debo usar?
 
-Las configuraciones compatibles con OpenAI suelen usar `https://apiany.ai/v1`; las configuraciones compatibles con Claude suelen usar `https://apiany.ai`; las herramientas que piden un endpoint completo usan `https://apiany.ai/v1/chat/completions`.
+Usa `https://apiany.ai` como URL base. Gemini CLI añade `v1beta` y la ruta del modelo. Para generar texto se admiten los métodos `generateContent` y `streamGenerateContent`.

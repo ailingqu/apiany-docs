@@ -3,7 +3,7 @@ title: Gemini CLI 연동
 description: Gemini CLI에서 APIAny.AI API Key, Base URL, 추천 모델을 설정합니다.
 ---
 
-[Gemini CLI](https://github.com/google-gemini/gemini-cli)는 환경 변수 또는 로컬 설정 파일을 통해 APIAny.AI에 연결할 수 있습니다. 터미널, 에디터, 자동화된 개발 워크플로에서 사용하기에 적합합니다.
+[Gemini CLI](https://github.com/google-gemini/gemini-cli)에서 APIAny.AI로 텍스트를 생성할 수 있습니다. 이 안내는 [Gemini CLI 설정 문서](https://geminicli.com/docs/reference/configuration/)에 설명된 아래 두 환경 변수를 모두 지원하는 버전에 적용됩니다. 다른 CLI 기능에는 추가 API가 필요할 수 있습니다.
 
 ## 준비 사항
 
@@ -20,20 +20,32 @@ gemini --version
 
 ## 환경 변수 설정
 
+Gemini API 키 인증(`gemini-api-key`)을 선택하세요. 먼저 새 터미널 세션에서 호스트와 API 버전을 오프라인으로 확인하세요. 아래 명령에는 키가 필요 없으며 요청을 보내지 않습니다.
+
 macOS / Linux:
 
 ```bash
-export GEMINI_API_KEY="sk-xxxxxxxxxxxx"
-export GEMINI_BASE_URL="https://apiany.ai/v1"
-gemini --model gemini-3.5-flash "Summarize this project"
+export GOOGLE_GEMINI_BASE_URL="https://apiany.ai"
+export GOOGLE_GENAI_API_VERSION="v1beta"
+printf '%s/%s\n' "$GOOGLE_GEMINI_BASE_URL" "$GOOGLE_GENAI_API_VERSION"
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:GEMINI_API_KEY = "sk-xxxxxxxxxxxx"
-$env:GEMINI_BASE_URL = "https://apiany.ai/v1"
-gemini --model gemini-3.5-flash "Summarize this project"
+$env:GOOGLE_GEMINI_BASE_URL = "https://apiany.ai"
+$env:GOOGLE_GENAI_API_VERSION = "v1beta"
+"$env:GOOGLE_GEMINI_BASE_URL/$env:GOOGLE_GENAI_API_VERSION"
+```
+
+출력이 `https://apiany.ai/v1beta`인지 확인하세요. 키를 사용하기 전에 설치한 CLI 버전이 두 변수를 모두 지원하는지 확인하세요. 지원하지 않으면 [Gemini API 요청 예시](/ko/reference/gemini-generate-content)를 사용하세요.
+
+### 선택 사항인 유료 테스트
+
+다음 명령은 크레딧을 사용할 수 있습니다. 설정을 확인한 후 보안 비밀 관리 도구를 사용하여 같은 세션에서 APIAny.AI 키를 `GEMINI_API_KEY`에 설정하세요. 실제 키를 명령이나 로그에 남기지 말고 빈 폴더에서 테스트하세요.
+
+```sh
+gemini --model gemini-3.5-flash --prompt "Reply with OK"
 ```
 
 ## 추천 모델
@@ -54,4 +66,4 @@ API Key가 완전히 복사되었는지, 앞뒤에 불필요한 공백이 없는
 
 ### 어떤 Base URL을 사용해야 하나요?
 
-OpenAI 호환 설정에서는 일반적으로 `https://apiany.ai/v1`을, Claude 호환 설정에서는 일반적으로 `https://apiany.ai`를 사용합니다. 전체 엔드포인트 주소를 요구하는 도구에서는 `https://apiany.ai/v1/chat/completions`를 사용하세요.
+기본 URL에 `https://apiany.ai`를 입력하세요. CLI가 `v1beta`와 모델 경로를 추가합니다. 텍스트 생성에는 `generateContent` 및 `streamGenerateContent`를 사용할 수 있습니다.

@@ -3,7 +3,7 @@ title: Gemini CLI での利用
 description: Gemini CLI で APIAny.AI の API キー、Base URL、推奨モデルを設定します。
 ---
 
-[Gemini CLI](https://github.com/google-gemini/gemini-cli) は、環境変数またはローカル設定ファイルを通じて APIAny.AI に接続できます。ターミナル、エディタ、自動化された開発ワークフローでの利用に適しています。
+[Gemini CLI](https://github.com/google-gemini/gemini-cli) から APIAny.AI でテキストを生成します。この手順は、[Gemini CLI の設定資料](https://geminicli.com/docs/reference/configuration/)に記載された以下の 2 つの環境変数をサポートするバージョンが対象です。他の機能には追加の API が必要な場合があります。
 
 ## 事前準備
 
@@ -20,20 +20,32 @@ gemini --version
 
 ## 環境変数を設定する
 
+Gemini API キー認証（`gemini-api-key`）を選択します。新しいターミナルで、まずホストと API バージョンをオフラインで確認します。以下のコマンドにキーは不要で、リクエストも送信しません。
+
 macOS / Linux:
 
 ```bash
-export GEMINI_API_KEY="sk-xxxxxxxxxxxx"
-export GEMINI_BASE_URL="https://apiany.ai/v1"
-gemini --model gemini-3.5-flash "Summarize this project"
+export GOOGLE_GEMINI_BASE_URL="https://apiany.ai"
+export GOOGLE_GENAI_API_VERSION="v1beta"
+printf '%s/%s\n' "$GOOGLE_GEMINI_BASE_URL" "$GOOGLE_GENAI_API_VERSION"
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:GEMINI_API_KEY = "sk-xxxxxxxxxxxx"
-$env:GEMINI_BASE_URL = "https://apiany.ai/v1"
-gemini --model gemini-3.5-flash "Summarize this project"
+$env:GOOGLE_GEMINI_BASE_URL = "https://apiany.ai"
+$env:GOOGLE_GENAI_API_VERSION = "v1beta"
+"$env:GOOGLE_GEMINI_BASE_URL/$env:GOOGLE_GENAI_API_VERSION"
+```
+
+出力が `https://apiany.ai/v1beta` になることを確認してください。キーを使う前に、インストール済みの CLI が両方の環境変数に対応しているか確認します。未対応の場合は [Gemini API のリクエスト例](/ja/reference/gemini-generate-content)を使用してください。
+
+### クレジットを使用するテスト（任意）
+
+次のコマンドではクレジットを消費する場合があります。設定の確認後、同じセッションでシークレット管理ツールを使い、APIAny.AI のキーを `GEMINI_API_KEY` に設定します。実際のキーをコマンドやログに残さず、空のフォルダーでテストしてください。
+
+```sh
+gemini --model gemini-3.5-flash --prompt "Reply with OK"
 ```
 
 ## 推奨モデル
@@ -54,4 +66,4 @@ API キーが完全にコピーされていること、余分なスペースが�
 
 ### どの Base URL を使えばよいですか
 
-OpenAI 互換の設定では通常 `https://apiany.ai/v1` を使用します。Claude 互換の設定では通常 `https://apiany.ai` を使用します。完全なエンドポイントを求めるツールでは `https://apiany.ai/v1/chat/completions` を使用します。
+ベース URL は `https://apiany.ai` です。CLI が `v1beta` とモデルのパスを追加します。テキスト生成には `generateContent` と `streamGenerateContent` が使えます。

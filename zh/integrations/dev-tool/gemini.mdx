@@ -3,7 +3,7 @@ title: Gemini CLI 集成
 description: 在 Gemini CLI 中配置 APIAny.AI API Key、Base URL 和推荐模型。
 ---
 
-[Gemini CLI](https://github.com/google-gemini/gemini-cli) 可以通过环境变量或本地配置文件连接 APIAny.AI。适合在终端、编辑器和自动化开发流程中使用统一模型接口。
+使用 [Gemini CLI](https://github.com/google-gemini/gemini-cli) 通过 APIAny.AI 生成文本。本指南仅适用于支持以下两个环境变量的版本，详见 [Gemini CLI 配置说明](https://geminicli.com/docs/reference/configuration/)。其他 CLI 功能可能需要额外接口。
 
 ## 准备工作
 
@@ -20,20 +20,32 @@ gemini --version
 
 ## 配置环境变量
 
+选择 Gemini API 密钥认证（`gemini-api-key`）。先在干净的终端会话中离线核对主机和 API 版本。以下命令无需密钥，也不会发送请求。
+
 macOS / Linux：
 
 ```bash
-export GEMINI_API_KEY="sk-xxxxxxxxxxxx"
-export GEMINI_BASE_URL="https://apiany.ai/v1"
-gemini --model gemini-3.5-flash "帮我总结当前项目"
+export GOOGLE_GEMINI_BASE_URL="https://apiany.ai"
+export GOOGLE_GENAI_API_VERSION="v1beta"
+printf '%s/%s\n' "$GOOGLE_GEMINI_BASE_URL" "$GOOGLE_GENAI_API_VERSION"
 ```
 
 Windows PowerShell：
 
 ```powershell
-$env:GEMINI_API_KEY = "sk-xxxxxxxxxxxx"
-$env:GEMINI_BASE_URL = "https://apiany.ai/v1"
-gemini --model gemini-3.5-flash "Summarize this project"
+$env:GOOGLE_GEMINI_BASE_URL = "https://apiany.ai"
+$env:GOOGLE_GENAI_API_VERSION = "v1beta"
+"$env:GOOGLE_GEMINI_BASE_URL/$env:GOOGLE_GENAI_API_VERSION"
+```
+
+输出应为 `https://apiany.ai/v1beta`。使用密钥前，请确认所安装的 CLI 版本支持这两个变量。如果不支持，请改用 [Gemini API 请求示例](/zh/reference/gemini-generate-content)。
+
+### 可选的计费测试
+
+以下命令可能消耗积分。确认配置后，用密钥管理工具在同一会话中将 APIAny.AI 密钥注入 `GEMINI_API_KEY`。不要把真实密钥写在命令或日志中。请在空目录中测试。
+
+```sh
+gemini --model gemini-3.5-flash --prompt "Reply with OK"
 ```
 
 ## 推荐模型
@@ -54,4 +66,4 @@ gemini --model gemini-3.5-flash "Summarize this project"
 
 ### Base URL 应该怎么填
 
-OpenAI 兼容配置通常使用 `https://apiany.ai/v1`；Claude 兼容配置通常使用 `https://apiany.ai`；需要完整接口地址的工具使用 `https://apiany.ai/v1/chat/completions`。
+将 Base URL 设为 `https://apiany.ai`。CLI 会追加 `v1beta` 和模型路径。文本生成接口支持 `generateContent` 和 `streamGenerateContent`。

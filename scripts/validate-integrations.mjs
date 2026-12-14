@@ -67,6 +67,21 @@ for (const { language, default: primary, navbar } of navigation.languages) {
     if (!text.includes(`](${keyLink})`) || text.includes('/dashboard/api-keys')) {
       errors.push(`${path}: expected API key link ${keyLink}`);
     }
+    if (path === prefix + 'integrations/dev-tool/gemini.mdx') {
+      // Gemini CLI adds the API version itself. Supplying /v1 in the base
+      // URL or setting an unknown variable can send requests to the wrong URL.
+      for (const [name, value] of Object.entries({
+        GOOGLE_GEMINI_BASE_URL: 'https://apiany.ai',
+        GOOGLE_GENAI_API_VERSION: 'v1beta',
+      })) {
+        if (!text.includes(`export ${name}="${value}"`) || !text.includes(`$env:${name} = "${value}"`)) {
+          errors.push(`${path}: check Bash and PowerShell values for ${name}`);
+        }
+      }
+      if (/\bGEMINI_BASE_URL\b/.test(text) || !text.includes('gemini-api-key')) {
+        errors.push(`${path}: check the Gemini API key configuration`);
+      }
+    }
     const ids = modelIds(text);
     if (!ids.size) errors.push(`${path}: missing model example`);
     for (const id of ids) {
