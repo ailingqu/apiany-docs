@@ -48,6 +48,12 @@ for (const { language, default: primary, navbar } of navigation.languages) {
   const prefix = primary ? '' : language + '/';
   const keyPath = `/${prefix}dashboard/apikeys`;
   const keyLink = 'https://apiany.ai' + keyPath;
+  if (primary) {
+    const readme = await read('README.md');
+    if (!readme.includes(`href="${keyLink}"`) || readme.includes('/dashboard/api-keys')) {
+      errors.push(`README.md: expected API key link ${keyLink}`);
+    }
+  }
   if (navbar.primary.href !== keyLink) errors.push(`${language} navbar: expected ${keyLink}`);
 
   const chat = await read(prefix + 'models/chat-models.mdx');

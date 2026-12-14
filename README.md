@@ -9,7 +9,7 @@ APIAny.AI gives developers one account, one API key, and one consistent API surf
   ·
   <a href="https://apiany.ai">Visit APIAny.AI</a>
   ·
-  <a href="https://apiany.ai/dashboard/api-keys">Get an API key</a>
+  <a href="https://apiany.ai/dashboard/apikeys">Get an API key</a>
   ·
   <a href="https://github.com/ailingqu/ApiAny.AI-MCP">MCP Server</a>
   ·
