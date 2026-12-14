@@ -8,8 +8,8 @@ description: CC-Switch で APIAny.AI の API キー、Base URL、推奨モデル
 ## 事前準備
 
 - CC-Switch がインストール済みであること。
-- [APIAny.AI ダッシュボード](https://apiany.ai/dashboard/api-keys) で API キーを作成済みであること。
-- 使用するモデル ID を決めていること。
+- [APIAny.AI ダッシュボード](https://apiany.ai/ja/dashboard/apikeys) で API キーを作成済みであること。
+- テストリクエストを送信する前に、`GET /v1/models` で利用可能なモデル ID と料金を確認してください。テストでもクレジットを消費する場合があります。
 
 ## Claude Code を設定する
 
@@ -51,12 +51,8 @@ requires_openai_auth = true
 
 | モデル ID | 適した用途 |
 | --- | --- |
+| `claude-opus-5` | 長文ライティングやコーディングワークフロー向けの Claude 互換モデル ID。 |
 | `gpt-5.5` | 複雑な推論、コーディング、本番ワークフローに最適な第一候補。 |
-| `gpt-5.4` | 高度なチャットやエージェントタスクに適した汎用性の高いモデル。 |
-| `gpt-5.4-mini` | 速度、品質、コストのバランスがよく、日常的な利用に適しています。 |
-| `gpt-4o-mini` | シンプルなチャット、翻訳、軽量タスクに適した高速で経済的な選択肢。 |
-| `claude-sonnet-4-6` | 長文ライティングやコーディングワークフロー向けの Claude 互換モデル ID。 |
-| `gemini-3.5-flash` | 高速なマルチモーダル利用向けの Gemini 互換モデル ID。 |
 
 ## 操作スクリーンショット
 

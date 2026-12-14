@@ -8,8 +8,8 @@ description: Cherry Studio で APIAny.AI の API キー、Base URL、推奨モ�
 ## 事前準備
 
 - Cherry Studio がインストール済みであること。
-- [APIAny.AI ダッシュボード](https://apiany.ai/ja/dashboard/api-keys)で API キーを作成済みであること。
-- 利用するモデル ID（例: `gpt-5.4-mini` または `gpt-4o-mini`）を決めていること。
+- [APIAny.AI ダッシュボード](https://apiany.ai/ja/dashboard/apikeys)で API キーを作成済みであること。
+- テストリクエストを送信する前に、`GET /v1/models` で利用可能なモデル ID と料金を確認してください。テストでもクレジットを消費する場合があります。
 
 ## 設定値
 
@@ -18,7 +18,7 @@ description: Cherry Studio で APIAny.AI の API キー、Base URL、推奨モ�
 | Name | `APIAny.AI` |
 | API Key | あなたの APIAny.AI API キー |
 | API URL | `https://apiany.ai` |
-| モデル | `gpt-5.4-mini`、`gpt-4o-mini`、またはその他の利用可能なモデル |
+| モデル | `gpt-5.4`、`gpt-4o-mini`、またはその他の利用可能なモデル |
 
 
 ## 設定手順
@@ -32,12 +32,8 @@ description: Cherry Studio で APIAny.AI の API キー、Base URL、推奨モ�
 
 | モデル ID | 適した用途 |
 | --- | --- |
-| `gpt-5.5` | 複雑な推論、コーディング、本番ワークフローに最適な第一候補。 |
-| `gpt-5.4` | 高度な対話やエージェントタスク向けの強力な汎用モデル。 |
-| `gpt-5.4-mini` | 速度、品質、コストのバランスが良く、日常的な利用に適しています。 |
 | `gpt-4o-mini` | シンプルな対話、翻訳、軽量タスクに適した、高速かつ経済的な選択肢。 |
-| `claude-sonnet-4-6` | 長文の執筆やコーディングワークフロー向けの Claude 互換モデル ID。 |
-| `gemini-3.5-flash` | 高速なマルチモーダル利用向けの Gemini 互換モデル ID。 |
+| `gpt-5.4` | 高度な対話やエージェントタスク向けの強力な汎用モデル。 |
 
 ## 操作スクリーンショット
 

@@ -8,8 +8,8 @@ description: Configure APIAny.AI API keys, base URLs, and recommended models in 
 ## Prerequisites
 
 - Claude Code is installed.
-- You have created an API key in the [APIAny.AI dashboard](https://apiany.ai/dashboard/api-keys).
-- You have selected a model ID.
+- You have created an API key in the [APIAny.AI dashboard](https://apiany.ai/dashboard/apikeys).
+- Check `GET /v1/models` for the current model IDs and rates before sending a test request. A test request can use credits.
 
 ## Install
 
@@ -26,7 +26,7 @@ Add this to `~/.claude/settings.json`:
   "env": {
     "ANTHROPIC_BASE_URL": "https://apiany.ai",
     "ANTHROPIC_AUTH_TOKEN": "sk-xxxxxxxxxxxx",
-    "ANTHROPIC_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_MODEL": "claude-opus-5",
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
   }
 }
@@ -37,7 +37,7 @@ Restart Claude Code after saving. You can also test with temporary environment v
 ```bash
 export ANTHROPIC_BASE_URL="https://apiany.ai"
 export ANTHROPIC_API_KEY="sk-xxxxxxxxxxxx"
-export ANTHROPIC_MODEL="claude-sonnet-4-6"
+export ANTHROPIC_MODEL="claude-opus-5"
 claude
 ```
 
@@ -45,12 +45,7 @@ claude
 
 | Model ID | Best for |
 | --- | --- |
-| `gpt-5.5` | Best first choice for complex reasoning, coding, and production workflows. |
-| `gpt-5.4` | Strong general-purpose model for advanced chat and agent tasks. |
-| `gpt-5.4-mini` | Balanced speed, quality, and cost for everyday usage. |
-| `gpt-4o-mini` | Fast and economical choice for simple chat, translation, and lightweight tasks. |
-| `claude-sonnet-4-6` | Claude-compatible model ID for long-form writing and coding workflows. |
-| `gemini-3.5-flash` | Gemini-compatible model ID for fast multimodal usage. |
+| `claude-opus-5` | Claude-compatible model ID for long-form writing and coding workflows. |
 
 ## Walkthrough screenshots
 

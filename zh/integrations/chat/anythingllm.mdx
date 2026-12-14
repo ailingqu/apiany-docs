@@ -8,8 +8,8 @@ description: 在 AnythingLLM 中配置 APIAny.AI API Key、Base URL 和推荐模
 ## 准备工作
 
 - 已安装 AnythingLLM。
-- 已在 [APIAny.AI 控制台](https://apiany.ai/zh/dashboard/api-keys) 创建 API Key。
-- 已准备一个要使用的模型 ID，例如 `gpt-5.4-mini` 或 `gpt-4o-mini`。
+- 已在 [APIAny.AI 控制台](https://apiany.ai/zh/dashboard/apikeys) 创建 API Key。
+- 发送测试请求前，通过 `GET /v1/models` 核对当前可用的模型 ID 和费率。测试请求可能消耗积分。
 
 ## 配置值
 
@@ -18,7 +18,7 @@ description: 在 AnythingLLM 中配置 APIAny.AI API Key、Base URL 和推荐模
 | LLM mode | `Generic OpenAI` |
 | Base URL | `https://apiany.ai/v1` |
 | API Key | 你的 APIAny.AI API Key |
-| 聊天模型 | `gpt-5.4-mini` |
+| 聊天模型 | `gpt-4o-mini` |
 
 
 ## 配置步骤
@@ -32,12 +32,8 @@ description: 在 AnythingLLM 中配置 APIAny.AI API Key、Base URL 和推荐模
 
 | 模型 ID | 适用场景 |
 | --- | --- |
-| `gpt-5.5` | 适合复杂推理、编码和生产级工作流，优先推荐。 |
-| `gpt-5.4` | 适合高级对话、Agent 和通用生产任务。 |
-| `gpt-5.4-mini` | 速度、质量和成本均衡，适合日常高频使用。 |
 | `gpt-4o-mini` | 适合简单对话、翻译和轻量任务，速度快、成本低。 |
-| `claude-sonnet-4-6` | 适合 Claude 兼容配置的长文本、写作和编码任务。 |
-| `gemini-3.5-flash` | 适合 Gemini 兼容配置的快速多模态任务。 |
+| `gpt-5.4` | 适合高级对话、Agent 和通用生产任务。 |
 
 ## 操作截图
 

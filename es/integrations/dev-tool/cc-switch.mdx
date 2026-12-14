@@ -8,8 +8,8 @@ description: Configura claves de API, Base URL y modelos recomendados de APIAny.
 ## Requisitos previos
 
 - CC-Switch está instalado.
-- Has creado una clave de API en el [panel de APIAny.AI](https://apiany.ai/dashboard/api-keys).
-- Has seleccionado un ID de modelo.
+- Has creado una clave de API en el [panel de APIAny.AI](https://apiany.ai/es/dashboard/apikeys).
+- Antes de hacer una prueba, consulta los ID de los modelos disponibles y sus tarifas con `GET /v1/models`. Las solicitudes de prueba pueden consumir créditos.
 
 ## Configurar Claude Code
 
@@ -51,12 +51,8 @@ Guarda la configuración y habilita APIAny.AI en CC-Switch.
 
 | ID de modelo | Ideal para |
 | --- | --- |
+| `claude-opus-5` | ID de modelo compatible con Claude para escritura de texto largo y flujos de programación. |
 | `gpt-5.5` | La mejor primera opción para razonamiento complejo, programación y flujos de trabajo de producción. |
-| `gpt-5.4` | Modelo de propósito general potente para tareas avanzadas de chat y de agente. |
-| `gpt-5.4-mini` | Equilibrio entre velocidad, calidad y costo para el uso diario. |
-| `gpt-4o-mini` | Opción rápida y económica para chat simple, traducción y tareas ligeras. |
-| `claude-sonnet-4-6` | ID de modelo compatible con Claude para escritura de texto largo y flujos de programación. |
-| `gemini-3.5-flash` | ID de modelo compatible con Gemini para uso multimodal rápido. |
 
 ## Capturas del proceso
 

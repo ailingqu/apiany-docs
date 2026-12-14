@@ -8,8 +8,8 @@ description: Configura las API keys, las Base URL y los modelos recomendados de 
 ## Requisitos previos
 
 - Chatbox está instalado.
-- Has creado una API key en el [panel de APIAny.AI](https://apiany.ai/dashboard/api-keys).
-- Has elegido un ID de modelo, como `gpt-5.4-mini` o `gpt-4o-mini`.
+- Has creado una API key en el [panel de APIAny.AI](https://apiany.ai/es/dashboard/apikeys).
+- Antes de hacer una prueba, consulta los ID de los modelos disponibles y sus tarifas con `GET /v1/models`. Las solicitudes de prueba pueden consumir créditos.
 
 ## Valores de configuración
 
@@ -19,7 +19,7 @@ description: Configura las API keys, las Base URL y los modelos recomendados de 
 | OpenAI API Host | `https://apiany.ai/v1` |
 | Claude API Host | `https://apiany.ai/v1` |
 | Gemini API Host | `https://apiany.ai` |
-| Modelo | `gpt-5.4-mini`, `claude-sonnet-4-6`, `gemini-3.5-flash` |
+| Modelo | `gpt-4o-mini`, `claude-opus-5`, `gemini-3.5-flash` |
 
 
 ## Configuración
@@ -33,11 +33,8 @@ description: Configura las API keys, las Base URL y los modelos recomendados de 
 
 | ID de modelo | Mejor para |
 | --- | --- |
-| `gpt-5.5` | La mejor primera opción para razonamiento complejo, programación y flujos de trabajo de producción. |
-| `gpt-5.4` | Modelo de propósito general potente para chat avanzado y tareas de agente. |
-| `gpt-5.4-mini` | Equilibrio entre velocidad, calidad y costo para el uso diario. |
 | `gpt-4o-mini` | Opción rápida y económica para chat sencillo, traducción y tareas ligeras. |
-| `claude-sonnet-4-6` | ID de modelo compatible con Claude para escritura extensa y flujos de programación. |
+| `claude-opus-5` | ID de modelo compatible con Claude para escritura extensa y flujos de programación. |
 | `gemini-3.5-flash` | ID de modelo compatible con Gemini para uso multimodal rápido. |
 
 ## Capturas de pantalla del recorrido

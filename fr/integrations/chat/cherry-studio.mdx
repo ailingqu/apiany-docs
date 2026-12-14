@@ -8,8 +8,8 @@ description: Configurez vos clés API APIAny.AI, vos Base URL et les modèles re
 ## Prérequis
 
 - Cherry Studio est installé.
-- Vous avez créé une clé API dans le [tableau de bord APIAny.AI](https://apiany.ai/fr/dashboard/api-keys).
-- Vous avez choisi un identifiant de modèle, par exemple `gpt-5.4-mini` ou `gpt-4o-mini`.
+- Vous avez créé une clé API dans le [tableau de bord APIAny.AI](https://apiany.ai/fr/dashboard/apikeys).
+- Avant tout essai, vérifiez les identifiants des modèles disponibles et leurs tarifs avec `GET /v1/models`. Une requête de test peut consommer des crédits.
 
 ## Valeurs de configuration
 
@@ -18,7 +18,7 @@ description: Configurez vos clés API APIAny.AI, vos Base URL et les modèles re
 | Name | `APIAny.AI` |
 | API Key | Votre clé API APIAny.AI |
 | API URL | `https://apiany.ai` |
-| Model | `gpt-5.4-mini`, `gpt-4o-mini` ou un autre modèle disponible |
+| Model | `gpt-5.4`, `gpt-4o-mini` ou un autre modèle disponible |
 
 
 ## Configuration
@@ -32,12 +32,8 @@ description: Configurez vos clés API APIAny.AI, vos Base URL et les modèles re
 
 | Identifiant de modèle | Idéal pour |
 | --- | --- |
-| `gpt-5.5` | Premier choix pour le raisonnement complexe, le codage et les workflows de production. |
-| `gpt-5.4` | Modèle polyvalent performant pour la conversation avancée et les tâches d'agent. |
-| `gpt-5.4-mini` | Équilibre entre vitesse, qualité et coût pour un usage quotidien. |
 | `gpt-4o-mini` | Choix rapide et économique pour la conversation simple, la traduction et les tâches légères. |
-| `claude-sonnet-4-6` | Identifiant de modèle compatible Claude pour la rédaction longue et les workflows de codage. |
-| `gemini-3.5-flash` | Identifiant de modèle compatible Gemini pour un usage multimodal rapide. |
+| `gpt-5.4` | Modèle polyvalent performant pour la conversation avancée et les tâches d'agent. |
 
 ## Captures d'écran du processus
 

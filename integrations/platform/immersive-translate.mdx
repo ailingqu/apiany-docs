@@ -8,8 +8,8 @@ description: Configure APIAny.AI API keys, base URLs, and recommended models in 
 ## Prerequisites
 
 - Immersive Translate is installed.
-- You have created an API key in the [APIAny.AI dashboard](https://apiany.ai/dashboard/api-keys).
-- You have selected a model ID, such as `gpt-5.4-mini` or `gpt-4o-mini`.
+- You have created an API key in the [APIAny.AI dashboard](https://apiany.ai/dashboard/apikeys).
+- Check `GET /v1/models` for the current model IDs and rates before sending a test request. A test request can use credits.
 
 ## Configuration values
 
@@ -18,7 +18,7 @@ description: Configure APIAny.AI API keys, base URLs, and recommended models in 
 | Service name | `APIAny.AI` |
 | APIKEY | Your APIAny.AI API key |
 | Custom API endpoint | `https://apiany.ai/v1/chat/completions` |
-| Model | `gpt-4o-mini` or `gpt-5.4-mini` |
+| Model | `gpt-4o-mini` or `gpt-5.4` |
 
 
 ## Setup
@@ -32,12 +32,8 @@ description: Configure APIAny.AI API keys, base URLs, and recommended models in 
 
 | Model ID | Best for |
 | --- | --- |
-| `gpt-5.5` | Best first choice for complex reasoning, coding, and production workflows. |
-| `gpt-5.4` | Strong general-purpose model for advanced chat and agent tasks. |
-| `gpt-5.4-mini` | Balanced speed, quality, and cost for everyday usage. |
 | `gpt-4o-mini` | Fast and economical choice for simple chat, translation, and lightweight tasks. |
-| `claude-sonnet-4-6` | Claude-compatible model ID for long-form writing and coding workflows. |
-| `gemini-3.5-flash` | Gemini-compatible model ID for fast multimodal usage. |
+| `gpt-5.4` | Strong general-purpose model for advanced chat and agent tasks. |
 
 ## Walkthrough screenshots
 
